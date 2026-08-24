@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}About - ResearchFund{% endblock %}
+
+{% block breadcrumbs %}
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-decoration-none">Home</a></li>
+        <li class="breadcrumb-item active" aria-current="page">About Project</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mb-5">
+    <div class="col-lg-8 text-center">
+        <h2 class="display-5 fw-bold text-dark mb-3">Intelligent Platform for Research Publications Grant</h2>
+        <p class="lead text-muted">A Final Year Project dedicated to solving the funding gap for academic researchers
+            through an intelligent, verified crowdfunding architecture.</p>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-5">
+            <div class="card-header bg-white p-4 border-bottom-0">
+                <h4 class="fw-bold mb-0 text-primary"><i class="bi bi-diagram-3 me-2"></i>How It Works</h4>
+            </div>
+            <div class="card-body p-4 pt-0">
+                <div class="row g-4 text-center mt-2">
+                    <div class="col-md-3">
+                        <div class="mb-3"><i class="bi bi-1-circle-fill fs-1 text-primary"></i></div>
+                        <h6 class="fw-bold">Submission</h6>
+                        <p class="small text-muted">Researchers submit their accepted papers and funding requirements.
+                        </p>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="mb-3"><i class="bi bi-2-circle-fill fs-1 text-success"></i></div>
+                        <h6 class="fw-bold">Verification</h6>
+                        <p class="small text-muted">Publishers verify the authenticity of the acceptance letter.</p>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="mb-3"><i class="bi bi-3-circle-fill fs-1 text-info"></i></div>
+                        <h6 class="fw-bold">Approval</h6>
+                        <p class="small text-muted">Funding Agencies review and approve the campaign for public listing.
+                        </p>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="mb-3"><i class="bi bi-4-circle-fill fs-1 text-danger"></i></div>
+                        <h6 class="fw-bold">Crowdfunding</h6>
+                        <p class="small text-muted">Donors fund the research securely via the platform.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- <div class="card border-0 shadow-sm rounded-4 mb-5">
+            <div class="card-body p-5">
+                <h4 class="fw-bold mb-4 text-dark"><i class="bi bi-cpu me-2 text-primary"></i>Tech Stack & Architecture</h4>
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <ul class="list-group list-group-flush border-top">
+                            <li class="list-group-item bg-transparent py-3"><i class="bi bi-check2 text-success me-2 fw-bold"></i><strong>Backend:</strong> Django 5.2, Python</li>
+                            <li class="list-group-item bg-transparent py-3"><i class="bi bi-check2 text-success me-2 fw-bold"></i><strong>Frontend:</strong> Bootstrap 5, HTML5, CSS3</li>
+                            <li class="list-group-item bg-transparent py-3"><i class="bi bi-check2 text-success me-2 fw-bold"></i><strong>Database:</strong> PostgreSQL / SQLite</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <ul class="list-group list-group-flush border-top">
+                            <li class="list-group-item bg-transparent py-3"><i class="bi bi-check2 text-success me-2 fw-bold"></i><strong>Real-time:</strong> Django Channels, Redis, WebSockets</li>
+                            <li class="list-group-item bg-transparent py-3"><i class="bi bi-check2 text-success me-2 fw-bold"></i><strong>AI Integration:</strong> Groq API, Llama 3</li>
+                            <li class="list-group-item bg-transparent py-3"><i class="bi bi-check2 text-success me-2 fw-bold"></i><strong>Static Serving:</strong> WhiteNoise</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div> -->
+    </div>
+</div>
+{% endblock %}

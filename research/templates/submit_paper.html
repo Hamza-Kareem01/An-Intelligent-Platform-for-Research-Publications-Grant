@@ -1,0 +1,396 @@
+{% extends 'base.html' %}
+
+{% block title %}Submit Research Paper - ResearchFund{% endblock %}
+
+{% block breadcrumbs %}
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-decoration-none">Home</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'my_campaigns' %}" class="text-decoration-none">My Campaigns</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Submit Paper</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Header -->
+<div class="glass py-5 mb-5 rounded-4 position-relative overflow-hidden" style="background: var(--primary-gradient); color: white; backdrop-filter: blur(20px);">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <h1 class="display-4 fw-bold mb-3 lh-1">
+                    <i class="bi bi-file-earmark-plus display-5 me-3 text-success"></i>
+                    Submit Your Research
+                </h1>
+                <p class="lead mb-4 opacity-90">Share your groundbreaking research and get funding from our community of supporters.</p>
+                <div class="d-flex flex-wrap gap-3">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-white bg-opacity-20 rounded-circle p-2 me-2">
+                            <i class="bi bi-shield-check fs-5"></i>
+                        </div>
+                        <span class="fw-semibold">Secure Upload</span>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <div class="bg-white bg-opacity-20 rounded-circle p-2 me-2">
+                            <i class="bi bi-clock fs-5"></i>
+                        </div>
+                        <span class="fw-semibold">Review in 24h</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 text-lg-end mt-4 mt-lg-0">
+                <div class="card border-0 shadow-lg bg-white bg-opacity-10">
+                    <div class="card-body py-4">
+                        <div class="h4 fw-bold mb-1 text-white" id="stepCounter">Step 1 of 3</div>
+                        <div class="progress mb-0" style="height: 8px;">
+                            <div class="progress-bar bg-success" id="stepProgressBar" style="width: 33%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Main Form -->
+<div class="row justify-content-center">
+    <div class="col-lg-10 col-xl-8">
+        <div class="card border-0 shadow-xl">
+            <div class="card-body p-0">
+                <!-- Stepper Navigation -->
+                <div class="bg-light border-bottom px-5 py-3">
+                    <ul class="nav nav-pills nav-fill gap-3 justify-content-center">
+                        <li class="nav-item flex-fill mx-1">
+                            <a class="nav-link active rounded-pill px-4 py-2" href="#basic">
+                                <i class="bi bi-1-circle me-2"></i><span class="fw-semibold">Basic Info</span>
+                            </a>
+                        </li>
+                        <li class="nav-item flex-fill mx-1">
+                            <a class="nav-link rounded-pill px-4 py-2" href="#funding">
+                                <i class="bi bi-2-circle me-2"></i><span class="fw-semibold">Funding</span>
+                            </a>
+                        </li>
+                        <li class="nav-item flex-fill mx-1">
+                            <a class="nav-link rounded-pill px-4 py-2" href="#upload">
+                                <i class="bi bi-3-circle me-2"></i><span class="fw-semibold">Upload</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <form method="POST" enctype="multipart/form-data" id="submitForm">
+                    {% csrf_token %}
+                    
+                    <!-- Basic Info Section -->
+                    <div id="basic" class="form-section p-5 active">
+                        <h3 class="h3 fw-bold mb-4">
+                            <i class="bi bi-info-circle-fill me-3 text-primary"></i>Project Details
+                        </h3>
+                        
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                {{ form.title.label_tag }}
+                                {{ form.title }}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form.category.label_tag }}
+                                {{ form.category }}
+                            </div>
+                            <div class="col-12">
+                                {{ form.abstract.label_tag }}
+                                {{ form.abstract }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold" for="id_supervisor_email">
+                                    <i class="bi bi-envelope-fill me-1 text-primary"></i>Supervisor Email
+                                    <span class="badge bg-danger ms-1">Required</span>
+                                </label>
+                                {{ form.supervisor_email }}
+                                <div class="form-text">
+                                    <i class="bi bi-info-circle me-1"></i>A notification email will be sent to your supervisor upon submission.
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                {{ form.duration_months.label_tag }}
+                                {{ form.duration_months }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Funding Section -->
+                    <div id="funding" class="form-section p-5">
+                        <h3 class="h3 fw-bold mb-4">
+                            <i class="bi bi-currency-dollar me-3 text-success"></i>Funding Goal
+                        </h3>
+                        
+                        <div class="row g-4 align-items-end">
+                            <div class="col-lg-4 col-md-6">
+                                {{ form.funding_required.label_tag }}
+                                {{ form.funding_required }}
+                                <div class="form-text">Set your total funding target</div>
+                            </div>
+                            <div class="col-lg-4 col-md-6">
+                                <label class="form-label fw-bold">Suggested Goals</label>
+                                <div class="d-grid gap-2">
+                                    <button type="button" class="btn btn-outline-primary quick-goal" data-value="5000">$5,000</button>
+                                    <button type="button" class="btn btn-outline-primary quick-goal" data-value="15000">$15,000</button>
+                                    <button type="button" class="btn btn-outline-primary quick-goal" data-value="30000">$30,000</button>
+                                </div>
+                            </div>
+                            <div class="col-lg-4 col-md-12">
+                                <label class="form-label fw-bold" for="id_keywords">Keywords</label>
+                                <input type="text" name="keywords" id="id_keywords" class="form-control" placeholder="e.g. machine learning, neural networks" />
+                                <div class="form-text">Comma-separated keywords (max 5)</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Upload Section -->
+                    <div id="upload" class="form-section p-5">
+                        <h3 class="h3 fw-bold mb-4">
+                            <i class="bi bi-cloud-upload me-3 text-info"></i>Upload Paper
+                        </h3>
+                        
+                        <div class="row g-4">
+                            <div class="col-lg-8">
+                                {{ form.pdf.label_tag }}
+                                <div class="file-upload-area" id="fileDrop">
+                                    <i class="bi bi-cloud-arrow-up display-3 text-muted mb-4 d-block"></i>
+                                    <h5 class="mb-2">Drop your PDF here or click to browse</h5>
+                                    <p class="text-muted mb-4">Max file size: 20MB (.pdf only)</p>
+                                    <input type="file" name="pdf" class="form-control d-none" id="fileInput" accept=".pdf" required>
+                                    <button type="button" class="btn btn-outline-primary px-4">
+                                        <i class="bi bi-folder me-2"></i>Choose File
+                                    </button>
+                                    <div id="filePreview" class="mt-3 p-3 bg-light rounded border d-none">
+                                        <div class="d-flex align-items-center">
+                                            <i class="bi bi-file-earmark-pdf text-danger fs-2 me-3 flex-shrink-0"></i>
+                                            <div class="flex-grow-1">
+                                                <h6 class="mb-1" id="fileName"></h6>
+                                                <small class="text-muted" id="fileSize"></small>
+                                            </div>
+                                            <button type="button" class="btn btn-sm btn-outline-danger" id="removeFile">
+                                                <i class="bi bi-x"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                {{ form.supervisor_signature.label_tag }}
+                                {{ form.supervisor_signature }}
+                            </div>
+                            <div class="col-lg-4">
+                                <div class="card border-0 shadow-sm h-100">
+                                    <div class="card-header bg-primary text-white py-3">
+                                        <h6 class="mb-0 fw-bold">
+                                            <i class="bi bi-check-circle me-2"></i>Before you submit
+                                        </h6>
+                                    </div>
+                                    <div class="card-body pt-4 pb-3">
+                                        <ul class="list-unstyled mb-0">
+                                            <li class="mb-3 p-2 rounded bg-light-subtle">
+                                                <i class="bi bi-check-lg-circle text-success me-2"></i>
+                                                PDF format only (max 20MB)
+                                            </li>
+                                            <li class="mb-3 p-2 rounded bg-light-subtle">
+                                                <i class="bi bi-check-lg-circle text-success me-2"></i>
+                                                Include supervisor signature
+                                            </li>
+                                            <li class="mb-3 p-2 rounded bg-light-subtle">
+                                                <i class="bi bi-check-lg-circle text-success me-2"></i>
+                                                Complete all required fields
+                                            </li>
+                                            <li class="p-2 rounded bg-light-subtle">
+                                                <i class="bi bi-check-lg-circle text-success me-2"></i>
+                                                Review goes live in 24 hours
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Form Actions -->
+                    <div class="border-top bg-light p-5">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                            <button type="button" class="btn btn-outline-secondary prev-step">
+                                <i class="bi bi-chevron-left me-2"></i>Previous
+                            </button>
+                            
+                            <div class="d-flex gap-3">
+                                {% if form.non_field_errors %}
+                                <div class="alert alert-danger">
+                                    {{ form.non_field_errors }}
+                                </div>
+                                {% endif %}
+                                
+                                <button type="button" class="btn btn-outline-primary next-step">
+                                    Next <i class="bi bi-chevron-right ms-2"></i>
+                                </button>
+                                <button type="submit" class="btn btn-success submit-btn px-4" style="display: none;">
+                                    <i class="bi bi-check-lg me-2"></i>Submit Research Paper
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Multi-step form functionality
+const sections = document.querySelectorAll('.form-section');
+const navLinks = document.querySelectorAll('[href^="#"]');
+const nextBtns = document.querySelectorAll('.next-step');
+const prevBtns = document.querySelectorAll('.prev-step');
+const submitBtn = document.querySelector('.submit-btn');
+const quickGoals = document.querySelectorAll('.quick-goal');
+
+let currentStep = 0;
+
+function showStep(step) {
+    sections.forEach((s, i) => {
+        s.classList.toggle('active', i === step);
+        s.style.display = i === step ? 'block' : 'none';
+    });
+    
+    navLinks.forEach((link, i) => {
+        link.classList.toggle('active', i === step);
+    });
+    
+    submitBtn.style.display = step === sections.length - 1 ? 'inline-flex' : 'none';
+    document.querySelector('.next-step').style.display = step === sections.length - 1 ? 'none' : 'inline-flex';
+    // Update step counter + progress bar
+    const stepCounter = document.getElementById('stepCounter');
+    const stepProgressBar = document.getElementById('stepProgressBar');
+    if (stepCounter) stepCounter.textContent = `Step ${step + 1} of ${sections.length}`;
+    if (stepProgressBar) stepProgressBar.style.width = `${((step + 1) / sections.length) * 100}%`;
+}
+
+nextBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+        if (validateCurrentStep()) {
+            currentStep++;
+            showStep(currentStep);
+        }
+    });
+});
+
+prevBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+        currentStep--;
+        showStep(currentStep);
+    });
+});
+
+navLinks.forEach(link => {
+    link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const targetStep = Array.from(sections).indexOf(document.querySelector(link.getAttribute('href')));
+        currentStep = targetStep;
+        showStep(currentStep);
+    });
+});
+
+// Quick goals
+quickGoals.forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelector('[name="funding_required"]').value = btn.dataset.value;
+    });
+});
+
+// File upload
+const fileDrop = document.getElementById('fileDrop');
+const fileInput = document.getElementById('fileInput');
+const filePreview = document.getElementById('filePreview');
+const fileNameEl = document.getElementById('fileName');
+const fileSizeEl = document.getElementById('fileSize');
+const removeFileBtn = document.getElementById('removeFile');
+
+['click', 'dragover', 'dragenter', 'dragleave', 'drop'].forEach(event => {
+    fileDrop.addEventListener(event, handleFileEvents);
+});
+
+function handleFileEvents(e) {
+    if (e.type === 'click' && (e.target.id === 'fileInput' || e.target.closest('#removeFile'))) {
+        return; // Let the browser handle clicks on the input or remove button normally
+    }
+    
+    e.preventDefault();
+    e.stopPropagation();
+    
+    if (e.type === 'dragover' || e.type === 'dragenter') {
+        fileDrop.classList.add('dragover');
+    } else if (e.type === 'dragleave') {
+        fileDrop.classList.remove('dragover');
+    } else if (e.type === 'drop') {
+        fileDrop.classList.remove('dragover');
+        fileInput.files = e.dataTransfer.files;
+        previewFile(e.dataTransfer.files[0]);
+    } else if (e.type === 'click') {
+        fileInput.click();
+    }
+}
+
+fileInput.addEventListener('change', (e) => {
+    if (e.target.files[0]) {
+        previewFile(e.target.files[0]);
+    }
+});
+
+function previewFile(file) {
+    if (file && file.type === 'application/pdf' && file.size <= 20 * 1024 * 1024) {
+        fileNameEl.textContent = file.name;
+        fileSizeEl.textContent = (file.size / 1024 / 1024).toFixed(1) + ' MB';
+        filePreview.classList.remove('d-none');
+        // Use DataTransfer to set read-only .files property
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        fileInput.files = dt.files;
+    } else {
+        alert('Please upload a PDF file under 20MB');
+    }
+}
+
+removeFileBtn.addEventListener('click', () => {
+    filePreview.classList.add('d-none');
+    fileInput.value = '';
+});
+
+function validateCurrentStep() {
+    const currentForm = sections[currentStep].querySelectorAll('.form-control, .form-select');
+    let isValid = true;
+    
+    currentForm.forEach(field => {
+        if (!field.value.trim()) {
+            field.classList.add('is-invalid');
+            isValid = false;
+        } else {
+            field.classList.remove('is-invalid');
+        }
+    });
+    
+    return isValid;
+}
+
+// Initialize
+showStep(0);
+
+// Loading state on submit
+document.getElementById('submitForm').addEventListener('submit', function() {
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Processing AI Summary...';
+    submitBtn.disabled = true;
+});
+</script>
+
+<style>
+.form-section { display: none; }
+.form-section.active { display: block; }
+.nav-link.active { background: var(--primary); color: white !important; box-shadow: var(--shadow-sm); }
+.glass { box-shadow: var(--shadow-lg); }
+.vr { width: 1px; background: rgba(255,255,255,0.3); height: 24px; margin: auto 0; }
+</style>
+
+{% endblock %}

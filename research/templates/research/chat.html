@@ -1,0 +1,292 @@
+{% extends 'base.html' %}
+
+{% block title %}Chat - {{ paper.title }} - ResearchFund{% endblock %}
+
+{% block breadcrumbs %}
+<nav aria-label="breadcrumb" class="mb-2">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-decoration-none">Home</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'campaign_list' %}" class="text-decoration-none">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'campaign_detail' paper.id %}" class="text-decoration-none">{{ paper.title|truncatechars:30 }}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Chat</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="card border-0 shadow-sm overflow-hidden mb-4" style="height: calc(100vh - 140px); min-height: 500px; display: flex; flex-direction: row; border-radius: 12px; border: 1px solid rgba(0,0,0,0.05) !important;">
+
+    <!-- Left Sidebar: Conversations List -->
+    <div class="border-end bg-white d-flex flex-column chat-sidebar" style="width: 340px; flex-shrink: 0;">
+        <div class="p-3 border-bottom bg-light">
+            <h6 class="fw-bold mb-1 text-dark d-flex align-items-center">
+                <i class="bi bi-chat-left-text-fill text-primary me-2"></i>Conversations
+            </h6>
+            <small class="text-muted text-truncate d-block" title="{{ paper.title }}"><i class="bi bi-journal-text me-1"></i>{{ paper.title }}</small>
+        </div>
+        <div class="overflow-auto flex-grow-1 bg-white">
+            {% if available_chats %}
+                <div class="list-group list-group-flush">
+                {% for chat in available_chats %}
+                    <a href="{% url 'chat_view' paper.id chat.role %}" class="list-group-item list-group-item-action py-3 px-3 border-bottom {% if chat.is_active %}active-chat{% endif %}" style="transition: all 0.2s;">
+                        <div class="d-flex w-100 justify-content-between align-items-center mb-1">
+                            <h6 class="mb-0 fw-bold {% if chat.is_active %}text-primary{% else %}text-dark{% endif %} text-truncate pe-2">
+                                {{ chat.name }}
+                            </h6>
+                            <span class="badge {% if chat.is_active %}bg-primary bg-opacity-25 text-primary{% else %}bg-secondary bg-opacity-10 text-secondary{% endif %} rounded-pill" style="font-size: 0.65rem;">
+                                {{ chat.role_display }}
+                            </span>
+                        </div>
+                        <p class="mb-0 text-muted small text-truncate" style="font-size: 0.8rem;">
+                            {% if chat.last_message == "No messages yet" %}
+                                <i class="bi bi-info-circle me-1"></i>{{ chat.last_message }}
+                            {% else %}
+                                {{ chat.last_message }}
+                            {% endif %}
+                        </p>
+                    </a>
+                {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center p-4 opacity-50 mt-5">
+                    <i class="bi bi-inbox fs-1 d-block mb-3"></i>
+                    <h6 class="fw-bold">No Conversations</h6>
+                    <p class="small">There are no available chats for this paper yet.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Right Side: Active Chat Window -->
+    <div class="d-flex flex-column flex-grow-1 position-relative" style="background-color: #f0f2f5;">
+        
+        <!-- Chat Header -->
+        <div class="bg-white border-bottom py-2 px-4 d-flex align-items-center justify-content-between shadow-sm" style="z-index: 10; height: 72px;">
+            <div class="d-flex align-items-center gap-3">
+                <div class="rounded-circle bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center fw-bold shadow-sm" style="width: 44px; height: 44px; font-size: 1.2rem;">
+                    {{ receiver.username|first|upper }}
+                </div>
+                <div class="d-flex flex-column justify-content-center">
+                    <h6 class="mb-0 fw-bold text-dark lh-1">{{ receiver.username }}</h6>
+                    <small class="text-muted mt-1" style="font-size: 0.75rem;">{{ receiver.get_role_display }} &bull; <span class="text-success fw-semibold">Online</span></small>
+                </div>
+            </div>
+            <div>
+                <a href="{% url 'campaign_detail' paper.id %}" class="btn btn-sm btn-light border rounded-pill px-3 fw-semibold text-muted hover-primary">
+                    <i class="bi bi-box-arrow-up-right me-1"></i>Paper Details
+                </a>
+            </div>
+        </div>
+
+        <!-- Messages Area -->
+        <div class="flex-grow-1 p-4 overflow-auto d-flex flex-column chat-bg" id="chat-log">
+            <!-- Date Badge (Example) -->
+            <div class="text-center mb-4">
+                <span class="badge bg-white text-muted shadow-sm px-3 py-1 border">Chat History</span>
+            </div>
+
+            {% for msg in chat_messages %}
+                {% if msg.sender == user %}
+                    <!-- Outgoing Message (Right) -->
+                    <div class="d-flex flex-row-reverse mb-3 fade-in-up">
+                        <div class="msg-bubble-out shadow-sm text-dark position-relative">
+                            <p class="mb-1" style="word-wrap: break-word; font-size: 0.95rem;">{{ msg.message }}</p>
+                            <div class="d-flex justify-content-end align-items-center mt-1 gap-1">
+                                <small class="text-muted" style="font-size: 0.65rem;">{{ msg.timestamp|date:"H:i" }}</small>
+                                <i class="bi bi-check2-all text-primary" style="font-size: 0.8rem;"></i>
+                            </div>
+                        </div>
+                    </div>
+                {% else %}
+                    <!-- Incoming Message (Left) -->
+                    <div class="d-flex mb-3 fade-in-up">
+                        <div class="msg-bubble-in shadow-sm bg-white text-dark position-relative">
+                            <div class="fw-bold text-primary mb-1" style="font-size: 0.75rem;">{{ msg.sender.username }}</div>
+                            <p class="mb-1" style="word-wrap: break-word; font-size: 0.95rem;">{{ msg.message }}</p>
+                            <div class="d-flex justify-content-start align-items-center mt-1">
+                                <small class="text-muted" style="font-size: 0.65rem;">{{ msg.timestamp|date:"H:i" }}</small>
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+            {% empty %}
+                <div class="text-center my-auto mx-auto py-5 opacity-75" id="no-messages">
+                    <div class="bg-white p-4 rounded-4 shadow-sm border text-center" style="max-width: 300px;">
+                        <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                            <i class="bi bi-chat-quote fs-3"></i>
+                        </div>
+                        <h6 class="fw-bold text-dark">No messages yet</h6>
+                        <p class="mb-0 small text-muted lh-sm">Send a message to start the conversation with {{ receiver.username }}.</p>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- Input Area -->
+        <div class="bg-white border-top p-3 d-flex align-items-center gap-3 shadow-sm z-index-10">
+            <div class="position-relative flex-grow-1">
+                <input type="text" id="chat-message-input" class="form-control form-control-lg bg-light border-0" style="border-radius: 24px; padding-left: 20px; font-size: 0.95rem;" placeholder="Type your message..." aria-label="Message text" autocomplete="off" autofocus>
+            </div>
+            <button class="btn btn-primary rounded-circle d-flex align-items-center justify-content-center shadow-sm" id="chat-message-submit" style="width: 48px; height: 48px; flex-shrink: 0; transition: 0.2s;" disabled>
+                <i class="bi bi-send-fill" style="margin-left: 2px;"></i>
+            </button>
+        </div>
+        
+    </div>
+</div>
+
+<style>
+/* Chat specific styles */
+.chat-sidebar {
+    background-color: #ffffff;
+}
+.active-chat {
+    background-color: #f0f4ff !important;
+    border-left: 4px solid #0d6efd !important;
+}
+.hover-primary:hover {
+    background-color: #f8f9fa;
+    color: #0d6efd !important;
+    border-color: #0d6efd !important;
+}
+.chat-bg {
+    /* Subtle WhatsApp-style background pattern (using a very faint CSS pattern) */
+    background-color: #f0f2f5;
+    background-image: radial-gradient(rgba(0, 0, 0, 0.05) 1px, transparent 1px);
+    background-size: 20px 20px;
+}
+.msg-bubble-in {
+    max-width: 75%;
+    border-radius: 0 16px 16px 16px;
+    padding: 10px 14px;
+}
+.msg-bubble-out {
+    max-width: 75%;
+    background-color: #e1f5fe; /* Light blue similar to WhatsApp outgoing */
+    border-radius: 16px 0 16px 16px;
+    padding: 10px 14px;
+}
+.fade-in-up {
+    animation: fadeInUp 0.3s ease-out;
+}
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 6px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: rgba(0,0,0,0.15);
+    border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(0,0,0,0.25);
+}
+
+@media (max-width: 768px) {
+    .chat-sidebar {
+        display: none !important; /* Hide sidebar on mobile for now */
+    }
+}
+</style>
+
+<!-- WebSocket Configuration -->
+<script>
+    const paperId = {{ paper.id }};
+    const receiverId = {{ receiver.id }};
+    const currentUsername = "{{ user.username }}";
+    
+    // Create WebSocket connection
+    const wsScheme = window.location.protocol === "https:" ? "wss" : "ws";
+    const chatSocket = new WebSocket(
+        wsScheme + '://' + window.location.host + '/ws/chat/' + paperId + '/'
+    );
+
+    const chatLog = document.getElementById('chat-log');
+    const msgInput = document.getElementById('chat-message-input');
+    const sendBtn = document.getElementById('chat-message-submit');
+    
+    function scrollToBottom() {
+        chatLog.scrollTop = chatLog.scrollHeight;
+    }
+    
+    // Auto scroll on load
+    scrollToBottom();
+
+    // Toggle send button state
+    msgInput.addEventListener('input', function() {
+        if (this.value.trim().length > 0) {
+            sendBtn.removeAttribute('disabled');
+        } else {
+            sendBtn.setAttribute('disabled', 'true');
+        }
+    });
+
+    chatSocket.onmessage = function(e) {
+        const data = JSON.parse(e.data);
+        const noMessages = document.getElementById('no-messages');
+        if (noMessages) noMessages.remove();
+
+        const isOutgoing = parseInt(data.sender_id) === {{ user.id }};
+        const timeNow = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit', hour12: false});
+        
+        let msgHtml = '';
+        if (isOutgoing) {
+            msgHtml = `
+            <div class="d-flex flex-row-reverse mb-3 fade-in-up">
+                <div class="msg-bubble-out shadow-sm text-dark position-relative">
+                    <p class="mb-1" style="word-wrap: break-word; font-size: 0.95rem;">${data.message}</p>
+                    <div class="d-flex justify-content-end align-items-center mt-1 gap-1">
+                        <small class="text-muted" style="font-size: 0.65rem;">${timeNow}</small>
+                        <i class="bi bi-check2 text-muted" style="font-size: 0.8rem;"></i>
+                    </div>
+                </div>
+            </div>`;
+        } else {
+            msgHtml = `
+            <div class="d-flex mb-3 fade-in-up">
+                <div class="msg-bubble-in shadow-sm bg-white text-dark position-relative">
+                    <div class="fw-bold text-primary mb-1" style="font-size: 0.75rem;">${data.sender_name}</div>
+                    <p class="mb-1" style="word-wrap: break-word; font-size: 0.95rem;">${data.message}</p>
+                    <div class="d-flex justify-content-start align-items-center mt-1">
+                        <small class="text-muted" style="font-size: 0.65rem;">${timeNow}</small>
+                    </div>
+                </div>
+            </div>`;
+        }
+        
+        chatLog.insertAdjacentHTML('beforeend', msgHtml);
+        scrollToBottom();
+    };
+
+    chatSocket.onclose = function(e) {
+        console.error('Chat socket closed unexpectedly');
+    };
+
+    msgInput.focus();
+    msgInput.onkeyup = function(e) {
+        if (e.keyCode === 13 && !sendBtn.disabled) {  // enter
+            sendBtn.click();
+        }
+    };
+
+    sendBtn.onclick = function(e) {
+        const message = msgInput.value.trim();
+        
+        if (message !== '') {
+            chatSocket.send(JSON.stringify({
+                'message': message,
+                'receiver_id': receiverId
+            }));
+            msgInput.value = '';
+            sendBtn.setAttribute('disabled', 'true');
+        }
+    };
+</script>
+{% endblock %}

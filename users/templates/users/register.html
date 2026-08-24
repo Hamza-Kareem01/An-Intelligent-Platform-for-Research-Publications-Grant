@@ -1,0 +1,227 @@
+{% extends 'base.html' %}
+
+{% block title %}Register - ResearchFund{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7 col-lg-6">
+
+        <div class="card border-0 shadow-lg">
+            <!-- Card Header -->
+            <div style="background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); border-radius: 16px 16px 0 0;" class="px-5 py-4 text-center text-white">
+                <div class="rounded-circle bg-white bg-opacity-20 d-inline-flex align-items-center justify-content-center mb-3"
+                     style="width: 64px; height: 64px;">
+                    <i class="bi bi-person-plus fs-2"></i>
+                </div>
+                <h3 class="fw-bold mb-1">Create Account</h3>
+                <p class="opacity-75 mb-0 small">Join the ResearchFund community</p>
+            </div>
+
+            <div class="card-body px-5 py-4">
+
+                <!-- Messages -->
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show py-2" role="alert">
+                            <i class="bi bi-info-circle me-2"></i>{{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                <!-- Non-field errors -->
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                {% endif %}
+
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    <!-- Username -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" for="{{ form.username.id_for_label }}">
+                            <i class="bi bi-person me-1 text-primary"></i>Username
+                        </label>
+                        {{ form.username }}
+                        {% if form.username.errors %}
+                            <div class="text-danger small mt-1">{{ form.username.errors|join:", " }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Email -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" for="{{ form.email.id_for_label }}">
+                            <i class="bi bi-envelope me-1 text-primary"></i>Email Address
+                        </label>
+                        {{ form.email }}
+                        {% if form.email.errors %}
+                            <div class="text-danger small mt-1">{{ form.email.errors|join:", " }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Profile Picture -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" for="{{ form.profile_picture.id_for_label }}">
+                            <i class="bi bi-image me-1 text-primary"></i>Profile Picture <span class="text-muted fw-normal">(Optional)</span>
+                        </label>
+                        {{ form.profile_picture }}
+                        {% if form.profile_picture.errors %}
+                            <div class="text-danger small mt-1">{{ form.profile_picture.errors|join:", " }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Role Selection -->
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold" for="id_role">
+                            <i class="bi bi-person-badge me-1 text-primary"></i>I am joining as
+                        </label>
+
+                        <!-- Visual role cards -->
+                        <div class="row g-2 mb-3" id="roleCards">
+                            <div class="col-6">
+                                <label class="role-card-label w-100 h-100" for="role_researcher">
+                                    <input type="radio" name="role" id="role_researcher" value="researcher" class="d-none role-radio" checked>
+                                    <div class="role-card p-3 rounded-3 border-2 text-center h-100 selected" style="cursor:pointer; border: 2px solid #dee2e6; transition: all 0.2s;">
+                                        <i class="bi bi-mortarboard-fill fs-3 text-primary mb-2 d-block"></i>
+                                        <div class="fw-bold small">Researcher</div>
+                                        <div class="text-muted" style="font-size:0.72rem;">Submit research papers for funding</div>
+                                    </div>
+                                </label>
+                            </div>
+                            <div class="col-6">
+                                <label class="role-card-label w-100 h-100" for="role_publisher">
+                                    <input type="radio" name="role" id="role_publisher" value="publisher" class="d-none role-radio">
+                                    <div class="role-card p-3 rounded-3 border-2 text-center h-100" style="cursor:pointer; border: 2px solid #dee2e6; transition: all 0.2s;">
+                                        <i class="bi bi-journal-text fs-3 text-success mb-2 d-block"></i>
+                                        <div class="fw-bold small">Publisher</div>
+                                        <div class="text-muted" style="font-size:0.72rem;">Publish and review papers</div>
+                                    </div>
+                                </label>
+                            </div>
+                            <div class="col-6">
+                                <label class="role-card-label w-100 h-100" for="role_funding_agency">
+                                    <input type="radio" name="role" id="role_funding_agency" value="funding_agency" class="d-none role-radio">
+                                    <div class="role-card p-3 rounded-3 border-2 text-center h-100" style="cursor:pointer; border: 2px solid #dee2e6; transition: all 0.2s;">
+                                        <i class="bi bi-bank fs-3 text-warning mb-2 d-block"></i>
+                                        <div class="fw-bold small">Funding Agency</div>
+                                        <div class="text-muted" style="font-size:0.72rem;">Provide grants to research</div>
+                                    </div>
+                                </label>
+                            </div>
+                            <div class="col-6">
+                                <label class="role-card-label w-100 h-100" for="role_donor">
+                                    <input type="radio" name="role" id="role_donor" value="donor" class="d-none role-radio">
+                                    <div class="role-card p-3 rounded-3 border-2 text-center h-100" style="cursor:pointer; border: 2px solid #dee2e6; transition: all 0.2s;">
+                                        <i class="bi bi-heart-fill fs-3 text-danger mb-2 d-block"></i>
+                                        <div class="fw-bold small">Donor</div>
+                                        <div class="text-muted" style="font-size:0.72rem;">Support research projects</div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Hidden select for form submission -->
+                        <select name="role" id="id_role" class="form-select d-none">
+                            <option value="researcher">Researcher</option>
+                            <option value="publisher">Publisher</option>
+                            <option value="funding_agency">Funding Agency</option>
+                            <option value="donor">Donor</option>
+                        </select>
+
+                        {% if form.role.errors %}
+                            <div class="text-danger small mt-1">{{ form.role.errors|join:", " }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Password -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-lock me-1 text-primary"></i>Password
+                        </label>
+                        <div class="input-group">
+                            <input type="password" name="password1" id="id_password1"
+                                   class="form-control" placeholder="Create a strong password"
+                                   autocomplete="new-password" required>
+                            <button class="btn btn-outline-secondary" type="button" onclick="togglePwd('id_password1', 'eye1')">
+                                <i class="bi bi-eye" id="eye1"></i>
+                            </button>
+                        </div>
+                        {% if form.password1.errors %}
+                            <div class="text-danger small mt-1">{{ form.password1.errors|join:", " }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Confirm Password -->
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-lock-fill me-1 text-primary"></i>Confirm Password
+                        </label>
+                        <div class="input-group">
+                            <input type="password" name="password2" id="id_password2"
+                                   class="form-control" placeholder="Re-enter your password"
+                                   autocomplete="new-password" required>
+                            <button class="btn btn-outline-secondary" type="button" onclick="togglePwd('id_password2', 'eye2')">
+                                <i class="bi bi-eye" id="eye2"></i>
+                            </button>
+                        </div>
+                        {% if form.password2.errors %}
+                            <div class="text-danger small mt-1">{{ form.password2.errors|join:", " }}</div>
+                        {% endif %}
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 py-3 fw-bold">
+                        <i class="bi bi-person-check me-2"></i>Create Account
+                    </button>
+                </form>
+
+                <hr class="my-4">
+                <p class="text-center text-muted mb-0">
+                    Already have an account?
+                    <a href="/accounts/login/" class="text-primary fw-bold text-decoration-none">Sign In</a>
+                </p>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<style>
+.role-card:hover {
+    border-color: #2a5298 !important;
+    background: rgba(42, 82, 152, 0.04);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(42,82,152,0.15);
+}
+.role-card.selected {
+    border-color: #2a5298 !important;
+    background: rgba(42, 82, 152, 0.06);
+}
+</style>
+
+<script>
+// Sync radio cards with hidden select
+function syncRole() {
+    const radios = document.querySelectorAll('.role-radio');
+    const select = document.getElementById('id_role');
+    const cards = document.querySelectorAll('.role-card');
+
+    radios.forEach((radio, i) => {
+        radio.addEventListener('change', function () {
+            select.value = this.value;
+            cards.forEach(c => c.classList.remove('selected'));
+            cards[i].classList.add('selected');
+        });
+    });
+}
+
+function togglePwd(inputId, eyeId) {
+    const input = document.getElementById(inputId);
+    const eye = document.getElementById(eyeId);
+    input.type = input.type === 'password' ? 'text' : 'password';
+    eye.className = input.type === 'password' ? 'bi bi-eye' : 'bi bi-eye-slash';
+}
+
+document.addEventListener('DOMContentLoaded', syncRole);
+</script>
+{% endblock %}

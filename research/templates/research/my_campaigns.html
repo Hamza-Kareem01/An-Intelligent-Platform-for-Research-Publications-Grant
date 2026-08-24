@@ -1,0 +1,419 @@
+{% extends 'base.html' %}
+
+{% block title %}My Campaigns - ResearchFund{% endblock %}
+
+{% block breadcrumbs %}
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-decoration-none">Home</a></li>
+        <li class="breadcrumb-item active" aria-current="page">My Campaigns</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<!-- ══════════════ HERO HEADER ══════════════ -->
+<div class="card border-0 shadow-sm mb-4 overflow-hidden">
+    <div style="background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); padding: 2.5rem;" class="text-white">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <span class="badge px-3 py-2 fw-bold mb-3"
+                      style="background: rgba(255,255,255,0.15); font-size: 0.8rem; letter-spacing: 0.05em;">
+                    <i class="bi bi-mortarboard-fill me-1"></i>RESEARCHER DASHBOARD
+                </span>
+                <h1 class="fw-bold mb-2 display-6">My Campaigns</h1>
+                <p class="opacity-75 mb-0 lead" style="font-size: 1rem;">
+                    Track all your submitted research papers and funding progress in one place.
+                </p>
+            </div>
+            <div class="col-md-4 text-md-end mt-4 mt-md-0">
+                <!-- Summary stats -->
+                <div class="d-flex justify-content-md-end gap-3 flex-wrap">
+                    <div class="text-center">
+                        <div class="fw-bold fs-3 lh-1">{{ count_all }}</div>
+                        <small class="opacity-75">Total</small>
+                    </div>
+                    <div class="vr opacity-25 d-none d-md-block"></div>
+                    <div class="text-center">
+                        <div class="fw-bold fs-3 lh-1 text-success-emphasis">{{ count_approved }}</div>
+                        <small class="opacity-75">Approved</small>
+                    </div>
+                    <div class="vr opacity-25 d-none d-md-block"></div>
+                    <div class="text-center">
+                        <div class="fw-bold fs-3 lh-1" style="color: #ffc107;">{{ count_pending }}</div>
+                        <small class="opacity-75">Pending</small>
+                    </div>
+                </div>
+                <a href="{% url 'submit_paper' %}" class="btn btn-light text-primary fw-bold px-4 py-2 mt-3">
+                    <i class="bi bi-plus-circle me-2"></i>Submit New Paper
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ══════════════ STATUS TABS ══════════════ -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-0">
+        <ul class="nav nav-tabs nav-fill px-3 pt-2" id="statusTabs" style="border-bottom: 2px solid #e9ecef;">
+
+            <li class="nav-item">
+                <a class="nav-link fw-semibold pb-3 {% if active_tab == 'all' %}active{% endif %}"
+                   href="?status=all" id="tab-all">
+                    <i class="bi bi-grid-3x3-gap me-1"></i>All
+                    <span class="badge ms-1 rounded-pill {% if active_tab == 'all' %}bg-primary{% else %}bg-secondary bg-opacity-25 text-secondary{% endif %}">
+                        {{ count_all }}
+                    </span>
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link fw-semibold pb-3 {% if active_tab == 'pending' %}active{% endif %}"
+                   href="?status=pending">
+                    <i class="bi bi-clock-history me-1 text-warning"></i>Pending
+                    <span class="badge ms-1 rounded-pill {% if active_tab == 'pending' %}bg-warning text-dark{% else %}bg-warning bg-opacity-25 text-warning{% endif %}">
+                        {{ count_pending }}
+                    </span>
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link fw-semibold pb-3 {% if active_tab == 'under_review' %}active{% endif %}"
+                   href="?status=under_review">
+                    <i class="bi bi-hourglass-split me-1 text-info"></i>Under Review
+                    <span class="badge ms-1 rounded-pill {% if active_tab == 'under_review' %}bg-info{% else %}bg-info bg-opacity-25 text-info{% endif %}">
+                        {{ count_under_review }}
+                    </span>
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link fw-semibold pb-3 {% if active_tab == 'approved' %}active{% endif %}"
+                   href="?status=approved">
+                    <i class="bi bi-check-circle-fill me-1 text-success"></i>Approved
+                    <span class="badge ms-1 rounded-pill {% if active_tab == 'approved' %}bg-success{% else %}bg-success bg-opacity-25 text-success{% endif %}">
+                        {{ count_approved }}
+                    </span>
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link fw-semibold pb-3 {% if active_tab == 'rejected' %}active{% endif %}"
+                   href="?status=rejected">
+                    <i class="bi bi-x-circle-fill me-1 text-danger"></i>Rejected
+                    <span class="badge ms-1 rounded-pill {% if active_tab == 'rejected' %}bg-danger{% else %}bg-danger bg-opacity-25 text-danger{% endif %}">
+                        {{ count_rejected }}
+                    </span>
+                </a>
+            </li>
+
+        </ul>
+    </div>
+</div>
+
+<!-- ══════════════ CAMPAIGN CARDS ══════════════ -->
+{% if page_obj %}
+<div class="row g-4">
+    {% for paper in page_obj %}
+    <div class="col-xl-4 col-lg-6">
+        <div class="card border-0 shadow-sm h-100 campaign-card-researcher"
+             style="border-radius: 16px; transition: transform 0.2s, box-shadow 0.2s; overflow: hidden;">
+
+            <!-- ── Colored Status Strip ── -->
+            <div style="height: 4px; background: {% if paper.status_color == 'success' %}linear-gradient(90deg, #28a745, #20c997){% elif paper.status_color == 'danger' %}linear-gradient(90deg, #dc3545, #e83e8c){% elif paper.status_color == 'info' %}linear-gradient(90deg, #17a2b8, #6f42c1){% else %}linear-gradient(90deg, #ffc107, #fd7e14){% endif %};"></div>
+
+            <div class="card-body p-4 d-flex flex-column">
+
+                <!-- ── Header: Status + Category ── -->
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <span class="badge bg-primary bg-opacity-10 text-primary fw-semibold small px-2 py-1">
+                        {{ paper.get_category_display }}
+                    </span>
+                    <span class="badge bg-{{ paper.status_color }} bg-opacity-{% if paper.status_color == 'warning' %}100{% else %}100{% endif %} {% if paper.status_color == 'warning' %}text-dark{% endif %} d-flex align-items-center gap-1 px-2 py-1" style="font-size: 0.72rem;">
+                        <i class="bi bi-{{ paper.status_icon }}" style="font-size: 0.65rem;"></i>
+                        {{ paper.status_label }}
+                    </span>
+                </div>
+
+                <!-- ── Title ── -->
+                <h6 class="fw-bold mb-2 lh-sm" style="font-size: 0.95rem; min-height: 2.4rem;">
+                    {{ paper.title|truncatechars:75 }}
+                </h6>
+
+                <!-- ── AI Summary ── -->
+                {% if paper.ai_summary %}
+                <p class="text-muted small mb-3 flex-grow-1" style="font-size: 0.82rem; line-height: 1.5;">
+                    <i class="bi bi-robot me-1 text-primary opacity-75"></i>
+                    {{ paper.ai_summary|truncatewords:18 }}
+                </p>
+                {% else %}
+                <p class="text-muted small mb-3 fst-italic flex-grow-1" style="font-size: 0.82rem;">
+                    <i class="bi bi-info-circle me-1"></i>No AI summary yet.
+                </p>
+                {% endif %}
+
+                <!-- ── REJECTION REASON (only when rejected) ── -->
+                {% if paper.status_color == 'danger' %}
+                <div class="alert alert-danger p-3 mb-3" style="border-radius: 10px; border-left: 3px solid #dc3545; background: #fff5f5;">
+                    <div class="d-flex align-items-start gap-2">
+                        <i class="bi bi-exclamation-triangle-fill text-danger mt-1 flex-shrink-0"></i>
+                        <div>
+                            <div class="fw-semibold small text-danger mb-1">Rejection Reason</div>
+                            <p class="mb-0 small text-dark lh-sm">
+                                {{ paper.rejected_reason|default:"No reason provided." }}
+                            </p>
+                            {% if paper.rejected_by_user and paper.rejected_at_time %}
+                            <small class="text-muted d-block mt-1">
+                                — {{ paper.rejected_by_user.get_full_name|default:paper.rejected_by_user.username }}
+                                &bull; {{ paper.rejected_at_time|date:"M j, Y" }}
+                            </small>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- ── Funding Stats ── -->
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <small class="text-muted fw-semibold">Funding Progress</small>
+                        <small class="fw-bold {% if paper.progress_val >= 100 %}text-success{% elif paper.progress_val > 50 %}text-primary{% else %}text-muted{% endif %}">
+                            {{ paper.progress_val }}%
+                        </small>
+                    </div>
+                    <!-- Progress bar -->
+                    <div class="progress mb-2" style="height: 7px; border-radius: 10px; background: #e9ecef;">
+                        <div class="progress-bar {% if paper.progress_val >= 100 %}bg-success{% elif paper.progress_val > 50 %}bg-primary{% elif paper.progress_val > 0 %}bg-info{% else %}bg-secondary bg-opacity-25{% endif %}"
+                             role="progressbar"
+                             style="width: {{ paper.progress_val }}%; border-radius: 10px;"
+                             aria-valuenow="{{ paper.progress_val }}" aria-valuemin="0" aria-valuemax="100">
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <small class="text-success fw-semibold">${{ paper.total_donated|floatformat:0 }} raised</small>
+                        <small class="text-muted">of ${{ paper.funding_required|floatformat:0 }}</small>
+                    </div>
+                </div>
+
+                <!-- ── Meta Row ── -->
+                <div class="d-flex justify-content-between align-items-center mb-3 pt-2 border-top">
+                    <div class="d-flex align-items-center gap-2">
+                        <small class="text-muted">
+                            <i class="bi bi-people me-1"></i>{{ paper.supporters_count }} supporters
+                        </small>
+                    </div>
+                    <small class="text-muted">
+                        <i class="bi bi-clock me-1"></i>{{ paper.days_left_val }}d left
+                    </small>
+                </div>
+
+                <!-- ── Submission date ── -->
+                <div class="mb-3">
+                    <small class="text-muted">
+                        <i class="bi bi-calendar3 me-1"></i>Submitted {{ paper.created_at|date:"M j, Y" }}
+                    </small>
+                </div>
+
+                <!-- ── Action Buttons ── -->
+                <div class="d-flex gap-2 mt-auto">
+                    <a href="{% url 'campaign_detail' paper.id %}"
+                       class="btn btn-primary btn-sm flex-fill fw-semibold"
+                       style="border-radius: 8px;">
+                        <i class="bi bi-eye me-1"></i>View
+                    </a>
+
+                    {% if paper.total_donated > 0 %}
+                    <a href="{% url 'campaign_funding_report' paper.id %}"
+                       class="btn btn-outline-success btn-sm flex-fill fw-semibold"
+                       style="border-radius: 8px;">
+                        <i class="bi bi-bar-chart me-1"></i>Report
+                    </a>
+                    {% endif %}
+
+                    {% if paper.status_color == 'danger' %}
+                    <!-- Rejected → encourage resubmit -->
+                    <a href="{% url 'submit_paper' %}"
+                       class="btn btn-outline-danger btn-sm flex-fill fw-semibold"
+                       style="border-radius: 8px;"
+                       title="Submit a revised version">
+                        <i class="bi bi-arrow-repeat me-1"></i>Resubmit
+                    </a>
+                    
+                    {% elif paper.publisher_verified %}
+                    <!-- Verified → chat available -->
+                    <a href="{% url 'chat_view' paper.id 'publisher' %}"
+                       class="btn btn-outline-info btn-sm flex-fill fw-semibold"
+                       style="border-radius: 8px;"
+                       title="Chat with publisher">
+                        <i class="bi bi-chat-dots me-1"></i>Chat
+                    </a>
+
+                    {% elif paper.agency_approved %}
+                    <!-- Approved → chat available -->
+                    <a href="{% url 'chat_view' paper.id 'funding_agency' %}"
+                       class="btn btn-outline-success btn-sm flex-fill fw-semibold"
+                       style="border-radius: 8px;"
+                       title="Chat with funding agency">
+                        <i class="bi bi-chat-dots me-1"></i>Chat
+                    </a>
+                    {% endif %}
+                </div>
+
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- ══════════════ PAGINATION ══════════════ -->
+{% if page_obj.paginator.num_pages > 1 %}
+<div class="d-flex justify-content-center mt-5">
+    <nav aria-label="Campaign page navigation">
+        <ul class="pagination pagination-sm gap-1">
+            <!-- Previous -->
+            {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link rounded-3 border-0 shadow-sm"
+                   href="?status={{ active_tab }}&page={{ page_obj.previous_page_number }}">
+                    <i class="bi bi-chevron-left"></i>
+                </a>
+            </li>
+            {% else %}
+            <li class="page-item disabled">
+                <span class="page-link rounded-3 border-0"><i class="bi bi-chevron-left"></i></span>
+            </li>
+            {% endif %}
+
+            <!-- Page numbers -->
+            {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                <li class="page-item active">
+                    <span class="page-link rounded-3 border-0 shadow-sm fw-bold">{{ num }}</span>
+                </li>
+                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                <li class="page-item">
+                    <a class="page-link rounded-3 border-0 shadow-sm"
+                       href="?status={{ active_tab }}&page={{ num }}">{{ num }}</a>
+                </li>
+                {% endif %}
+            {% endfor %}
+
+            <!-- Next -->
+            {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link rounded-3 border-0 shadow-sm"
+                   href="?status={{ active_tab }}&page={{ page_obj.next_page_number }}">
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+            </li>
+            {% else %}
+            <li class="page-item disabled">
+                <span class="page-link rounded-3 border-0"><i class="bi bi-chevron-right"></i></span>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+</div>
+<p class="text-center text-muted small mt-2">
+    Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+    &bull; {{ page_obj.paginator.count }} campaign{{ page_obj.paginator.count|pluralize }} total
+</p>
+{% endif %}
+
+<!-- ══════════════ EMPTY STATE ══════════════ -->
+{% else %}
+<div class="card border-0 shadow-sm">
+    <div class="card-body text-center py-5 px-4">
+        {% if active_tab == 'all' %}
+            {% comment %} No campaigns at all {% endcomment %}
+            <div class="rounded-circle bg-light d-inline-flex align-items-center justify-content-center mb-4"
+                 style="width: 100px; height: 100px;">
+                <i class="bi bi-file-earmark-plus display-4 text-muted"></i>
+            </div>
+            <h4 class="fw-bold text-muted mb-3">No Campaigns Yet</h4>
+            <p class="text-muted mb-4">
+                You haven't submitted any research papers yet.<br>
+                Start your first funding campaign today!
+            </p>
+            <a href="{% url 'submit_paper' %}" class="btn btn-primary btn-lg px-5 fw-bold">
+                <i class="bi bi-plus-circle me-2"></i>Submit Your First Paper
+            </a>
+        {% elif active_tab == 'rejected' %}
+            <div class="rounded-circle bg-success bg-opacity-10 d-inline-flex align-items-center justify-content-center mb-4"
+                 style="width: 100px; height: 100px;">
+                <i class="bi bi-shield-check display-4 text-success"></i>
+            </div>
+            <h4 class="fw-bold text-success mb-3">No Rejections!</h4>
+            <p class="text-muted mb-4">Great news — none of your papers have been rejected.</p>
+            <a href="?status=all" class="btn btn-outline-primary px-4">
+                <i class="bi bi-grid me-2"></i>View All Campaigns
+            </a>
+        {% else %}
+            <div class="rounded-circle bg-light d-inline-flex align-items-center justify-content-center mb-4"
+                 style="width: 80px; height: 80px;">
+                <i class="bi bi-inbox display-4 text-muted"></i>
+            </div>
+            <h5 class="fw-bold text-muted mb-2">No campaigns in this category</h5>
+            <p class="text-muted mb-4 small">
+                {% if active_tab == 'pending' %}
+                    No papers are currently awaiting publisher review.
+                {% elif active_tab == 'under_review' %}
+                    No papers are currently under funding agency review.
+                {% elif active_tab == 'approved' %}
+                    None of your papers have been approved yet. Keep going!
+                {% endif %}
+            </p>
+            <a href="?status=all" class="btn btn-outline-primary px-4">
+                <i class="bi bi-arrow-left me-2"></i>View All
+            </a>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+
+<style>
+/* Researcher campaign cards */
+.campaign-card-researcher:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 35px rgba(0,0,0,0.12) !important;
+}
+
+/* Tab active state override */
+#statusTabs .nav-link {
+    color: #6c757d;
+    border: none;
+    border-bottom: 3px solid transparent;
+    border-radius: 0;
+    padding-bottom: 0.85rem;
+    transition: color 0.2s, border-color 0.2s;
+}
+#statusTabs .nav-link:hover {
+    color: #1e3c72;
+    border-bottom-color: #adb5bd;
+    background: transparent;
+}
+#statusTabs .nav-link.active {
+    color: #1e3c72;
+    font-weight: 700;
+    border-bottom: 3px solid #1e3c72;
+    background: transparent;
+}
+
+/* Pagination */
+.page-link {
+    color: #1e3c72;
+    background: #fff;
+}
+.page-item.active .page-link {
+    background: linear-gradient(135deg, #1e3c72, #2a5298);
+    border-color: transparent;
+    color: #fff;
+}
+.page-link:hover {
+    background: #f0f4ff;
+    color: #1e3c72;
+}
+</style>
+
+{% endblock %}

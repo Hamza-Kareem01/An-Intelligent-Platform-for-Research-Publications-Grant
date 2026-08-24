@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}Payment Successful - ResearchFund{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center my-5">
+    <div class="col-md-6 col-lg-5">
+        <div class="card border-0 shadow-lg text-center overflow-hidden">
+            
+            <div class="bg-success text-white py-5" style="background: linear-gradient(135deg, #28a745 0%, #218838 100%);">
+                <i class="bi bi-check-circle-fill" style="font-size: 5rem;"></i>
+                <h2 class="fw-bold mt-3 mb-0">Payment Successful!</h2>
+                <p class="opacity-75 mb-0 mt-2">Thank you for your generous support.</p>
+            </div>
+
+            <div class="card-body p-5">
+                <h4 class="fw-bold text-dark mb-4">${{ donation.amount|floatformat:2 }}</h4>
+                
+                <div class="text-start mb-4">
+                    <div class="d-flex justify-content-between mb-2 pb-2 border-bottom">
+                        <span class="text-muted fw-semibold">Campaign:</span>
+                        <span class="fw-bold text-end">{{ paper.title|truncatechars:35 }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2 pb-2 border-bottom">
+                        <span class="text-muted fw-semibold">Transaction ID:</span>
+                        <span class="font-monospace">{{ donation.transaction_id }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2 pb-2 border-bottom">
+                        <span class="text-muted fw-semibold">Payment Method:</span>
+                        <span class="fw-bold text-uppercase">{{ donation.get_payment_method_display }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2 pb-2 border-bottom">
+                        <span class="text-muted fw-semibold">Date & Time:</span>
+                        <span class="fw-bold">{{ donation.created_at|date:"M j, Y h:i A" }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted fw-semibold">Status:</span>
+                        <span class="badge bg-success bg-opacity-10 text-success px-3 py-1 border border-success">Completed</span>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <a href="{% url 'campaign_detail' paper.id %}" class="btn btn-outline-secondary w-100 mb-2">
+                        <i class="bi bi-arrow-left me-2"></i>Back to Campaign
+                    </a>
+                    <a href="{% url 'campaign_list' %}" class="btn btn-primary w-100 fw-bold">
+                        Browse More Campaigns
+                    </a>
+                </div>
+            </div>
+            
+            <div class="card-footer bg-light border-0 py-3 text-muted small">
+                <i class="bi bi-shield-check text-success me-1"></i>Secure FYP Payment Simulation
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

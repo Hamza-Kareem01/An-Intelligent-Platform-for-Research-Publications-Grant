@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Welcome - ResearchFund{% endblock %}
+
+{% block content %}
+<div class="row align-items-center mb-5" style="min-height: 70vh;">
+    <div class="col-lg-6 mb-5 mb-lg-0">
+        <span
+            class="badge bg-primary bg-opacity-10 text-primary mb-3 px-3 py-2 rounded-pill fw-semibold border border-primary border-opacity-25">
+            <i class="bi bi-rocket-takeoff me-2"></i>Empowering Academic Innovation
+        </span>
+        <h1 class="display-3 fw-bolder text-dark lh-sm mb-4">
+            Fund the Future of <span class="text-primary">Research & Science</span>
+        </h1>
+        <p class="lead text-muted mb-5 pe-lg-5">
+            A secure, role-based platform bridging the gap between visionary researchers and public funding.
+            AI-verified, publisher-approved, and built for impact.
+        </p>
+        <div class="d-flex flex-wrap gap-3">
+            <a href="{% url 'campaign_list' %}" class="btn btn-primary btn-lg rounded-pill px-5 shadow-sm fw-bold">
+                Explore Campaigns
+            </a>
+            {% if not user.is_authenticated %}
+            <a href="{% url 'register' %}" class="btn btn-outline-secondary btn-lg rounded-pill px-5 fw-bold bg-white">
+                Join the Platform
+            </a>
+            {% endif %}
+        </div>
+    </div>
+    <div class="col-lg-6 text-center">
+        <!-- Abstract Tech Illustration Placeholder using Bootstrap Icons -->
+        <div class="position-relative d-inline-block">
+            <div class="position-absolute top-50 start-50 translate-middle bg-primary rounded-circle blur-bg opacity-25"
+                style="width: 400px; height: 400px; filter: blur(60px); z-index: -1;"></div>
+            <div class="bg-white p-5 rounded-circle shadow-lg border border-4 border-light d-flex align-items-center justify-content-center"
+                style="width: 350px; height: 350px; position: relative;">
+                <i class="bi bi-lightbulb text-warning" style="font-size: 8rem; line-height: 1;"></i>
+                <div class="position-absolute top-0 start-0 bg-primary text-white rounded-circle d-flex align-items-center justify-content-center shadow-sm"
+                    style="width: 60px; height: 60px; transform: translate(30%, 30%);">
+                    <i class="bi bi-graph-up-arrow fs-3"></i>
+                </div>
+                <div class="position-absolute bottom-0 end-0 bg-success text-white rounded-circle d-flex align-items-center justify-content-center shadow-sm"
+                    style="width: 70px; height: 70px; transform: translate(-20%, -20%);">
+                    <i class="bi bi-shield-check fs-2"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-5">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100 rounded-4 text-center p-4 custom-hover-card">
+            <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-inline-flex align-items-center justify-content-center mx-auto mb-3"
+                style="width: 64px; height: 64px;">
+                <i class="bi bi-robot fs-2"></i>
+            </div>
+            <h5 class="fw-bold">AI Summaries</h5>
+            <p class="text-muted small mb-0">Our integrated AI model automatically classifies domains and generates
+                abstract summaries.</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100 rounded-4 text-center p-4 custom-hover-card">
+            <div class="bg-success bg-opacity-10 text-success rounded-circle d-inline-flex align-items-center justify-content-center mx-auto mb-3"
+                style="width: 64px; height: 64px;">
+                <i class="bi bi-journal-check fs-2"></i>
+            </div>
+            <h5 class="fw-bold">Publisher Verified</h5>
+            <p class="text-muted small mb-0">Every paper is rigorously verified by registered publishers to ensure
+                authenticity and validity.</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100 rounded-4 text-center p-4 custom-hover-card">
+            <div class="bg-warning bg-opacity-10 text-warning rounded-circle d-inline-flex align-items-center justify-content-center mx-auto mb-3"
+                style="width: 64px; height: 64px;">
+                <i class="bi bi-chat-dots fs-2"></i>
+            </div>
+            <h5 class="fw-bold">Secure Workflows</h5>
+            <p class="text-muted small mb-0">Role-based WebSockets provide safe, audited communication channels between
+                stakeholders.</p>
+        </div>
+    </div>
+</div>
+
+<style>
+    .custom-hover-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .custom-hover-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-md) !important;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block title %}Donation Receipt - {{ donation.transaction_id }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            
+            <div class="d-flex justify-content-between align-items-center mb-3 d-print-none">
+                <a href="{% url 'profile' %}" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+                </a>
+                <button onclick="window.print()" class="btn btn-primary btn-sm">
+                    <i class="bi bi-printer me-1"></i>Print Receipt
+                </button>
+            </div>
+
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden" id="receiptCard">
+                
+                <div class="bg-primary text-white p-4 text-center">
+                    <i class="bi bi-shield-check display-4 mb-2"></i>
+                    <h3 class="fw-bold mb-0">Official Donation Receipt</h3>
+                    <p class="mb-0 opacity-75 small">Research Publications Grant Platform</p>
+                </div>
+                
+                <div class="card-body p-4 p-md-5">
+                    
+                    <div class="text-center mb-4 pb-4 border-bottom">
+                        <h5 class="text-muted mb-1">Donation Amount</h5>
+                        <h1 class="display-4 fw-bold text-success mb-0">${{ donation.amount|floatformat:2 }}</h1>
+                        {% if donation.payment_status == 'completed' %}
+                            <span class="badge bg-success mt-2 px-3 py-1">Payment Completed</span>
+                        {% else %}
+                            <span class="badge bg-secondary mt-2 px-3 py-1">{{ donation.payment_status|title }}</span>
+                        {% endif %}
+                    </div>
+
+                    <table class="table table-borderless mb-0">
+                        <tbody>
+                            <tr>
+                                <td class="text-muted fw-semibold ps-0" style="width: 40%;">Transaction ID:</td>
+                                <td class="text-end pe-0 font-monospace">{{ donation.transaction_id }}</td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted fw-semibold ps-0">Date & Time:</td>
+                                <td class="text-end pe-0">{{ donation.created_at|date:"F j, Y, g:i a" }}</td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted fw-semibold ps-0">Donor Name:</td>
+                                <td class="text-end pe-0 fw-bold">{{ donation.donor.get_full_name|default:donation.donor.username }}</td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted fw-semibold ps-0">Payment Method:</td>
+                                <td class="text-end pe-0 text-uppercase">{{ donation.get_payment_method_display }}</td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted fw-semibold ps-0 align-middle">Campaign:</td>
+                                <td class="text-end pe-0 fw-bold text-primary">
+                                    <a href="{% url 'campaign_detail' donation.research_paper.id %}" class="text-decoration-none text-print-dark">
+                                        {{ donation.research_paper.title }}
+                                    </a>
+                                </td>
+                            </tr>
+                            {% if donation.message %}
+                            <tr>
+                                <td class="text-muted fw-semibold ps-0 align-top">Donor Message:</td>
+                                <td class="text-end pe-0 fst-italic">"{{ donation.message }}"</td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+
+                </div>
+                
+                <div class="card-footer bg-light p-4 text-center text-muted small border-0">
+                    <p class="mb-1">Thank you for supporting verified academic research!</p>
+                    <p class="mb-0 opacity-75">This is an automatically generated receipt. Do not reply.</p>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<style>
+    @media print {
+        body { background-color: #fff; }
+        .d-print-none { display: none !important; }
+        .shadow-sm { box-shadow: none !important; }
+        #receiptCard { border: 1px solid #dee2e6 !important; }
+        .text-print-dark { color: #000 !important; text-decoration: none !important; }
+        .bg-primary { background-color: #003366 !important; color: white !important; -webkit-print-color-adjust: exact; }
+    }
+</style>
+{% endblock %}

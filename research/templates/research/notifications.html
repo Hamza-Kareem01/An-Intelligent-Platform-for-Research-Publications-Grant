@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+
+{% block title %}Notifications - ResearchFund{% endblock %}
+
+{% block breadcrumbs %}
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-decoration-none">Home</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'campaign_list' %}" class="text-decoration-none">Dashboard</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Notifications</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+
+<!-- Hero Header -->
+<div class="card border-0 shadow-sm mb-4 overflow-hidden">
+    <div style="background: var(--primary-gradient); padding: 2rem;" class="text-white">
+        <div class="d-flex align-items-center justify-content-between">
+            <div>
+                <h2 class="fw-bold mb-1">
+                    <i class="bi bi-bell me-2"></i>Notifications
+                </h2>
+                <p class="opacity-75 mb-0">
+                    {% if unread_count > 0 %}
+                        You have {{ unread_count }} unread notification{{ unread_count|pluralize }}
+                    {% else %}
+                        All caught up! No unread notifications.
+                    {% endif %}
+                </p>
+            </div>
+            <div class="rounded-circle bg-white bg-opacity-20 d-flex align-items-center justify-content-center"
+                 style="width: 56px; height: 56px;">
+                <i class="bi bi-bell-fill fs-2"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- Notifications List -->
+{% if notifications %}
+    <div class="row g-3">
+        {% for notification in notifications %}
+        <div class="col-12">
+            <div class="card border-0 shadow-sm {% if not notification.is_read %}border-start border-4 border-primary{% endif %}" 
+                 style="{% if not notification.is_read %}background: linear-gradient(135deg, #f0f4ff 0%, #ffffff 100%);{% endif %}">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-start gap-3">
+                        <!-- Icon -->
+                        <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
+                             style="width: 48px; height: 48px;
+                             {% if notification.notification_type == 'paper_submission' %}
+                                 background: linear-gradient(135deg, #4285f4, #5e35b1);
+                             {% elif notification.notification_type == 'verification' %}
+                                 background: linear-gradient(135deg, #28a745, #20c997);
+                             {% elif notification.notification_type == 'approval' %}
+                                 background: linear-gradient(135deg, #e67e22, #f39c12);
+                             {% elif notification.notification_type == 'donation' %}
+                                 background: linear-gradient(135deg, #e91e63, #f44336);
+                             {% else %}
+                                 background: linear-gradient(135deg, #6c757d, #495057);
+                             {% endif %}
+                             ">
+                            <i class="bi text-white fs-5
+                                {% if notification.notification_type == 'paper_submission' %}bi-file-earmark-plus
+                                {% elif notification.notification_type == 'verification' %}bi-patch-check-fill
+                                {% elif notification.notification_type == 'approval' %}bi-bank
+                                {% elif notification.notification_type == 'donation' %}bi-heart-fill
+                                {% else %}bi-bell-fill
+                                {% endif %}
+                            "></i>
+                        </div>
+
+                        <!-- Content -->
+                        <div class="flex-grow-1">
+                            <div class="d-flex align-items-center justify-content-between mb-1">
+                                <h6 class="fw-bold mb-0">
+                                    {{ notification.title }}
+                                    {% if not notification.is_read %}
+                                        <span class="badge bg-primary ms-2" style="font-size: 0.65rem;">NEW</span>
+                                    {% endif %}
+                                </h6>
+                                <small class="text-muted flex-shrink-0 ms-3">
+                                    <i class="bi bi-clock me-1"></i>{{ notification.created_at|timesince }} ago
+                                </small>
+                            </div>
+                            <p class="text-muted mb-2" style="font-size: 0.9rem;">{{ notification.message }}</p>
+                            {% if notification.link %}
+                                <a href="{{ notification.link }}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-arrow-right me-1"></i>View Details
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <!-- Empty State -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-body text-center py-5">
+            <div class="rounded-circle bg-light d-inline-flex align-items-center justify-content-center mb-4"
+                 style="width: 100px; height: 100px;">
+                <i class="bi bi-bell-slash display-4 text-muted"></i>
+            </div>
+            <h4 class="fw-bold text-muted mb-2">No Notifications Yet</h4>
+            <p class="text-muted mb-4">
+                You'll receive notifications when someone donates to your paper, 
+                verifies your research, or approves it for crowdfunding.
+            </p>
+            <a href="/research/campaigns/" class="btn btn-primary">
+                <i class="bi bi-arrow-left me-2"></i>Back to Campaigns
+            </a>
+        </div>
+    </div>
+{% endif %}
+
+{% endblock %}
